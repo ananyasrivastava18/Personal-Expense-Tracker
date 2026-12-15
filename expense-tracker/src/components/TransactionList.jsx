@@ -1,25 +1,58 @@
+function formatCurrency(amount) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
 
 function TransactionList({ transactions, onDelete, onEdit }) {
   return (
-    <div>
-      <h2>Recent Transactions</h2>
-
-      {transactions.length === 0 && <p>No transactions found.</p>}
-
+    <div className="transaction-list">
       {transactions.map((transaction) => (
-        <div key={transaction.id}>
-          <span>
-            {transaction.description} - ₹{transaction.amount}
-            {" "}({transaction.category} - {transaction.type})
-          </span>
+        <div className="transaction-row" key={transaction.id}>
+          <div className="transaction-info">
+            <div className="transaction-icon">
+              {transaction.type === "income" ? "↙" : "↗"}
+            </div>
 
-          <button onClick={() => onEdit(transaction)}>
-            Edit
-          </button>
+            <div>
+              <strong>{transaction.description}</strong>
+              <p>
+                {transaction.category} · {transaction.date}
+                {transaction.isRecurringSalary && " · Automatic salary"}
+              </p>
+            </div>
+          </div>
 
-          <button onClick={() => onDelete(transaction.id)}>
-            Delete
-          </button>
+          <div className="transaction-actions">
+            <strong
+              className={
+                transaction.type === "income" ? "positive" : "negative"
+              }
+            >
+              {transaction.type === "income" ? "+" : "-"}
+              {formatCurrency(transaction.amount)}
+            </strong>
+
+            <button
+              className="text-button"
+              type="button"
+              onClick={() => onEdit(transaction)}
+            >
+              Edit
+            </button>
+
+            {!transaction.isRecurringSalary && (
+              <button
+                className="text-button delete-button"
+                type="button"
+                onClick={() => onDelete(transaction.id)}
+              >
+                Delete
+              </button>
+            )}
+          </div>
         </div>
       ))}
     </div>
