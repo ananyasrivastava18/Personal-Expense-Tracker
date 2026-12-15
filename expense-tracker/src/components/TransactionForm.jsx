@@ -1,21 +1,43 @@
-
 import { useEffect, useState } from "react";
 
-function TransactionForm({ onAddTransaction, editingTransaction, onUpdateTransaction }) {
+function getToday() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function TransactionForm({
+  onAddTransaction,
+  editingTransaction,
+  onUpdateTransaction,
+}) {
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("Food");
   const [type, setType] = useState("expense");
+  const [date, setDate] = useState(getToday());
 
-  // Load existing transaction details when editing
   useEffect(() => {
     if (editingTransaction) {
       setDescription(editingTransaction.description);
       setAmount(String(editingTransaction.amount));
       setCategory(editingTransaction.category);
       setType(editingTransaction.type);
+      setDate(editingTransaction.date || getToday());
+    } else {
+      resetForm();
     }
   }, [editingTransaction]);
+
+  function resetForm() {
+    setDescription("");
+    setAmount("");
+    setCategory("Food");
+    setType("expense");
+    setDate(getToday());
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -25,9 +47,15 @@ function TransactionForm({ onAddTransaction, editingTransaction, onUpdateTransac
       amount: Number(amount),
       category,
       type,
+      date,
     };
 
-    if (!transaction.description || transaction.amount <= 0) {
+    if (
+      !transaction.description ||
+      !Number.isFinite(transaction.amount) ||
+      transaction.amount <= 0 ||
+      !transaction.date
+    ) {
       alert("Please enter valid transaction details.");
       return;
     }
@@ -44,20 +72,14 @@ function TransactionForm({ onAddTransaction, editingTransaction, onUpdateTransac
       });
     }
 
-    // Clear form
-    setDescription("");
-    setAmount("");
-    setCategory("Food");
-    setType("expense");
+    resetForm();
   }
 
   return (
-    <div>
-      <h2>
-        {editingTransaction ? "Edit Transaction" : "Add Transaction"}
-      </h2>
+    <div className="form-panel">
+      <h3>{editingTransaction ? "Edit transaction" : "Add a transaction"}</h3>
 
-      <form onSubmit={handleSubmit}>
+      <form className="transaction-form" onSubmit={handleSubmit}>
         <input
           type="text"
           placeholder="Description"
@@ -68,7 +90,7 @@ function TransactionForm({ onAddTransaction, editingTransaction, onUpdateTransac
 
         <input
           type="number"
-          placeholder="Amount"
+          placeholder="Amount (₹)"
           min="0.01"
           step="0.01"
           value={amount}
@@ -84,6 +106,9 @@ function TransactionForm({ onAddTransaction, editingTransaction, onUpdateTransac
           <option value="Travel">Travel</option>
           <option value="Shopping">Shopping</option>
           <option value="Salary">Salary</option>
+          <option value="Rent">Rent</option>
+          <option value="Bills">Bills</option>
+          <option value="Health">Health</option>
           <option value="Other">Other</option>
         </select>
 
@@ -95,9 +120,26 @@ function TransactionForm({ onAddTransaction, editingTransaction, onUpdateTransac
           <option value="income">Income</option>
         </select>
 
-        <button type="submit">
-          {editingTransaction ? "Update Transaction" : "Add Transaction"}
+        <input
+          type="date"
+          value={date}
+          onChange={(event) => setDate(event.target.value)}
+          required
+        />
+
+        <button className="primary-button" type="submit">
+          {editingTransaction ? "Update transaction" : "Add transaction"}
         </button>
+
+        {editingTransaction && (
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={resetForm}
+          >
+            Clear form
+          </button>
+        )}
       </form>
     </div>
   );
